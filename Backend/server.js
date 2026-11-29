@@ -4,6 +4,7 @@ import { Server } from "socket.io";
 import { YSocketIO } from "y-socket.io/dist/server";
 
 const app = express();
+app.use(express.static("public"));
 app.set("json spaces", 2);
 
 const httpServer = createServer(app);
@@ -18,9 +19,7 @@ const ySocketIO = new YSocketIO(io);
 ySocketIO.initialize();
 
 // Health check endpoints
-app.get("/", (req, res) => {
-  res.json({ message: "Hello from the backend!", success: true });
-});
+
 
 app.get("/health", (req, res) => {
   res.json({ message: "Server is healthy!", success: true });

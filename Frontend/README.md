@@ -36,3 +36,15 @@ This document explains how the backend Docker image is built, stored in **Amazon
                                          (serves traffic)
                                                 ▼
                                         [Clients / Frontend]
+
+
+
+public DNS live website
+
+docker-aws-yt-ALB-1580776323.ap-northeast-1.elb.amazonaws.com
+
+
+
+
+
+

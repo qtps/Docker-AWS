@@ -7,23 +7,26 @@ import { removeAwarenessStates } from "y-protocols/awareness";
 
 const STORAGE_KEY = "monaco_room_username";
 
-const USER_COLORS = [
-  "#ef4444",
-  "#f97316",
-  "#eab308",
-  "#22c55e",
-  "#06b6d4",
-  "#3b82f6",
-  "#8b5cf6",
-  "#ec4899",
+const USER_PALETTES = [
+  { bg: "#fee2e2", text: "#7f1d1d", border: "#fca5a5" }, // Soft Rose
+  { bg: "#ffedd5", text: "#7c2d12", border: "#fdba74" }, // Soft Peach
+  { bg: "#fef3c7", text: "#78350f", border: "#fcd34d" }, // Soft Warm Yellow
+  { bg: "#dcfce7", text: "#14532d", border: "#86efac" }, // Soft Mint Green
+  { bg: "#cffafe", text: "#164e63", border: "#67e8f9" }, // Soft Sky/Cyan
+  { bg: "#dbeafe", text: "#1e3a8a", border: "#93c5fd" }, // Soft Ice Blue
+  { bg: "#ede9fe", text: "#4c1d95", border: "#c4b5fd" }, // Soft Lavender
+  { bg: "#fce7f3", text: "#831843", border: "#f9a8d4" }, // Soft Blush Pink
+  { bg: "#ccfbf1", text: "#134e4a", border: "#5eead4" }, // Soft Seafoam
+  { bg: "#e0e7ff", text: "#312e81", border: "#a5b4fc" }, // Soft Periwinkle
 ];
 
-function pickColor(name) {
+function pickPalette(seed) {
+  const str = String(seed || "");
   let hash = 0;
-  for (let i = 0; i < name.length; i += 1) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
+  for (let i = 0; i < str.length; i += 1) {
+    hash = str.charCodeAt(i) + ((hash << 5) - hash);
   }
-  return USER_COLORS[Math.abs(hash) % USER_COLORS.length];
+  return USER_PALETTES[Math.abs(hash) % USER_PALETTES.length];
 }
 
 function normalizeUsername(raw) {
@@ -159,10 +162,17 @@ const App = () => {
         const cleanName = normalizeUsername(state?.user?.name);
         if (!cleanName || validateUsername(cleanName) !== "") return;
 
+        const fallbackPalette = pickPalette(cleanName);
+        const palette = {
+          bg: state.user?.palette?.bg || fallbackPalette.bg,
+          text: state.user?.palette?.text || fallbackPalette.text,
+          border: state.user?.palette?.border || fallbackPalette.border,
+        };
+
         const candidate = {
           clientId,
           name: cleanName,
-          color: state.user.color || pickColor(cleanName),
+          palette,
         };
 
         const existing = byName.get(cleanName);
@@ -190,7 +200,7 @@ const App = () => {
     if (initialName && validateUsername(initialName) === "") {
       awareness.setLocalStateField("user", {
         name: initialName,
-        color: pickColor(initialName),
+        palette: pickPalette(initialName),
       });
     }
 
@@ -220,7 +230,7 @@ const App = () => {
     if (cleanName && validateUsername(cleanName) === "") {
       provider.awareness.setLocalStateField("user", {
         name: cleanName,
-        color: pickColor(cleanName),
+        palette: pickPalette(cleanName),
       });
     } else {
       provider.awareness.setLocalStateField("user", null);
@@ -264,7 +274,8 @@ const App = () => {
     attachBinding();
   };
 
-  const activeWarning = warningMsg || (hasInteracted ? getFullWarning(nameInput) : "");
+  const activeWarning =
+    warningMsg || (hasInteracted ? getFullWarning(nameInput) : "");
 
   return (
     <main className="h-screen w-full bg-gray-950 flex gap-4 p-4">
@@ -357,7 +368,17 @@ const App = () => {
               </form>
             ) : (
               <p className="text-xs text-neutral-600 mt-1">
-                Joined as <strong>{username}</strong>
+                Joined as{" "}
+                <span
+                  className="inline-block px-2 py-0.5 rounded border font-semibold"
+                  style={{
+                    backgroundColor: pickPalette(username).bg,
+                    color: pickPalette(username).text,
+                    borderColor: pickPalette(username).border,
+                  }}
+                >
+                  {username}
+                </span>
               </p>
             )}
 
@@ -370,17 +391,23 @@ const App = () => {
                 users.map((u) => (
                   <li
                     key={u.clientId}
-                    className="flex items-center justify-between px-3 py-2 bg-white rounded border border-amber-200/80 text-sm text-neutral-800"
+                    className="flex items-center justify-between px-3 py-2 rounded border text-sm font-medium transition-colors"
+                    style={{
+                      backgroundColor: u.palette.bg,
+                      color: u.palette.text,
+                      borderColor: u.palette.border,
+                    }}
                   >
-                    <span className="flex items-center gap-2 truncate">
-                      <span
-                        className="h-2.5 w-2.5 rounded-full shrink-0"
-                        style={{ backgroundColor: u.color }}
-                      />
-                      <span className="truncate font-medium">{u.name}</span>
-                    </span>
+                    <span className="truncate font-semibold">{u.name}</span>
                     {u.clientId === localClientId && (
-                      <span className="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">
+                      <span
+                        className="ml-2 shrink-0 text-[11px] px-2 py-0.5 rounded border font-medium"
+                        style={{
+                          backgroundColor: "rgba(255, 255, 255, 0.65)",
+                          borderColor: u.palette.border,
+                          color: u.palette.text,
+                        }}
+                      >
                         You
                       </span>
                     )}

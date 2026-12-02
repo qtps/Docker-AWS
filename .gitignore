@@ -1,0 +1,56 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+frontend/node_modules/
+.pnp/
+.pnp.*
+
+# Environment variables (খুবই গুরুত্বপূর্ণ - API key, DB URI, JWT secret যেন push না হয়)
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Next.js build & cache files
+frontend/.next/
+frontend/out/
+frontend/build/
+next-env.d.ts
+frontend/next-env.d.ts
+
+# Logs & runtime files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Temporary uploads / local storage (যদি multer টেম্পোরারি ফাইল লোকাল ফোল্ডারে রাখে)
+backend/uploads/
+backend/temp/
+tmp/
+
+# Coverage & testing
+coverage/
+*.lcov
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+.idea/
+*.swp
+*.swo
+
